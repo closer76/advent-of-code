@@ -1,0 +1,155 @@
+use std::{
+    cmp::Ordering,
+    collections::HashMap,
+    io::{Error, ErrorKind},
+    ops::Index,
+    str::FromStr,
+};
+
+pub fn parse_data(input: &str) -> Result<(HashMap<String, Flow>, Vec<Part>), Error> {
+    let flows = input
+        .lines()
+        .take_while(|line| !line.is_empty())
+        .map(|line| {
+            let tokens = line.split(&['{', '}']).collect::<Vec<_>>();
+            let name = tokens[0].to_owned();
+            let flow = tokens[1].parse::<Flow>().unwrap();
+            (name, flow)
+        });
+    let flows: HashMap<String, Flow> = HashMap::from_iter(flows);
+
+    let parts = input
+        .lines()
+        .skip_while(|line| !line.is_empty())
+        .skip(1)
+        .map(|line| line.parse::<Part>().unwrap())
+        .collect::<Vec<_>>();
+
+    Ok((flows, parts))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Category {
+    X,
+    M,
+    A,
+    S,
+}
+
+impl FromStr for Category {
+    type Err = Error;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "x" => Ok(Self::X),
+            "m" => Ok(Self::M),
+            "a" => Ok(Self::A),
+            "s" => Ok(Self::S),
+            _ => Err(Error::new(
+                ErrorKind::InvalidInput,
+                format!("Category fails: {s}"),
+            )),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct Part {
+    x: u64,
+    m: u64,
+    a: u64,
+    s: u64,
+}
+
+impl Part {
+    pub fn eval(&self) -> u64 {
+        self.x + self.m + self.a + self.s
+    }
+}
+
+impl Index<Category> for Part {
+    type Output = u64;
+
+    fn index(&self, index: Category) -> &Self::Output {
+        match index {
+            Category::X => &self.x,
+            Category::M => &self.m,
+            Category::A => &self.a,
+            Category::S => &self.s,
+        }
+    }
+}
+
+impl FromStr for Part {
+    type Err = Error;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let v = s
+            .split(&['{', '}', ','])
+            .filter(|part| !part.is_empty())
+            .map(|part| {
+                let tokens = part.split('=').collect::<Vec<_>>();
+                tokens[1].parse::<u64>().unwrap()
+            })
+            .collect::<Vec<_>>();
+
+        Ok(Part {
+            x: v[0],
+            m: v[1],
+            a: v[2],
+            s: v[3],
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct Condition {
+    pub category: Category,
+    pub value: u64,
+    pub ordering: Ordering,
+    pub target: String,
+}
+
+impl FromStr for Condition {
+    type Err = Error;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let err = Err(Error::new(ErrorKind::InvalidInput, "Condition"));
+        let mut tokens = s.split(":");
+        let part1 = tokens.next().unwrap();
+        let category = part1[0..1].parse::<Category>()?;
+        let ordering = match &part1[1..2] {
+            ">" => Ordering::Greater,
+            "<" => Ordering::Less,
+            _ => return err,
+        };
+        let value = part1[2..].parse::<u64>().unwrap();
+        let target = String::from(tokens.next().unwrap());
+
+        Ok(Condition {
+            category,
+            value,
+            ordering,
+            target,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct Flow {
+    pub conditions: Vec<Condition>,
+    pub final_target: String,
+}
+
+impl FromStr for Flow {
+    type Err = Error;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let final_target = s.split(",").last().unwrap().to_owned();
+        let conditions = s
+            .split(",")
+            .filter(|part| part.contains(":"))
+            .map(|part| part.parse::<Condition>())
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Flow {
+            conditions,
+            final_target,
+        })
+    }
+}
