@@ -3,9 +3,6 @@ use closer_d19::*;
 pub fn solve(input: &str) -> u64 {
     let (flows, parts) = parse_data(input).unwrap();
 
-    // println!("{flows:?}");
-    // println!("{parts:?}");
-
     parts
         .iter()
         .map(|part| {

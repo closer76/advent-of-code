@@ -2,7 +2,7 @@ use std::{
     cmp::Ordering,
     collections::HashMap,
     io::{Error, ErrorKind},
-    ops::Index,
+    ops::{Index, IndexMut},
     str::FromStr,
 };
 
@@ -52,12 +52,12 @@ impl FromStr for Category {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy)]
 pub struct Part {
-    x: u64,
-    m: u64,
-    a: u64,
-    s: u64,
+    pub x: u64,
+    pub m: u64,
+    pub a: u64,
+    pub s: u64,
 }
 
 impl Part {
@@ -75,6 +75,17 @@ impl Index<Category> for Part {
             Category::M => &self.m,
             Category::A => &self.a,
             Category::S => &self.s,
+        }
+    }
+}
+
+impl IndexMut<Category> for Part {
+    fn index_mut(&mut self, index: Category) -> &mut Self::Output {
+        match index {
+            Category::X => &mut self.x,
+            Category::M => &mut self.m,
+            Category::A => &mut self.a,
+            Category::S => &mut self.s,
         }
     }
 }
