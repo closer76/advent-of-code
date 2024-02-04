@@ -1,4 +1,4 @@
-use std::{collections::VecDeque, cmp::Ordering};
+use std::{cmp::Ordering, collections::VecDeque};
 
 use closer_d19::*;
 
@@ -6,8 +6,18 @@ pub fn solve(input: &str) -> u64 {
     let (flows, _) = parse_data(input).unwrap();
 
     let init_state = State {
-        min: Part {x: 1, m: 1, a: 1, s: 1},
-        max: Part {x: 4000, m: 4000, a: 4000, s: 4000},
+        min: Part {
+            x: 1,
+            m: 1,
+            a: 1,
+            s: 1,
+        },
+        max: Part {
+            x: 4000,
+            m: 4000,
+            a: 4000,
+            s: 4000,
+        },
     };
 
     let mut q = VecDeque::new();
@@ -61,7 +71,6 @@ pub fn solve(input: &str) -> u64 {
                 _ => panic!("Invalid ordering value!"),
             }
         }
-        q.push_back((flow.final_target.clone(), state))
     }
 
     accu
@@ -79,7 +88,7 @@ impl State {
             (self.max.x - self.min.x + 1),
             (self.max.m - self.min.m + 1),
             (self.max.a - self.min.a + 1),
-            (self.max.s - self.min.s + 1)
+            (self.max.s - self.min.s + 1),
         ]
         .into_iter()
         .product()

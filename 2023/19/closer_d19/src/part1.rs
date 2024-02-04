@@ -21,17 +21,13 @@ pub fn solve(input: &str) -> u64 {
 }
 
 fn go_next(flow: &Flow, part: &Part) -> String {
-    let hit = flow.conditions
+    flow.conditions
         .iter()
-        .skip_while(|cond| {
-            part[cond.category].cmp(&cond.value) != cond.ordering
-        })
-        .next();
-
-    match hit {
-        Some(cond) => cond.target.clone(),
-        None => flow.final_target.clone(),
-    }
+        .skip_while(|cond| part[cond.category].cmp(&cond.value) != cond.ordering)
+        .next()
+        .unwrap()
+        .target
+        .clone()
 }
 
 #[test]

@@ -119,6 +119,17 @@ pub struct Condition {
     pub target: String,
 }
 
+impl Condition {
+    fn always_hit_condition(target: &str) -> Self {
+        Condition {
+            category: Category::X,
+            value: 0,
+            ordering: Ordering::Greater,
+            target: target.to_owned(),
+        }
+    }
+}
+
 impl FromStr for Condition {
     type Err = Error;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -146,21 +157,18 @@ impl FromStr for Condition {
 #[derive(Debug)]
 pub struct Flow {
     pub conditions: Vec<Condition>,
-    pub final_target: String,
 }
 
 impl FromStr for Flow {
     type Err = Error;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let final_target = s.split(",").last().unwrap().to_owned();
-        let conditions = s
+        let final_target = s.split(",").last().unwrap();
+        let mut conditions = s
             .split(",")
             .filter(|part| part.contains(":"))
             .map(|part| part.parse::<Condition>())
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(Flow {
-            conditions,
-            final_target,
-        })
+        conditions.push(Condition::always_hit_condition(final_target));
+        Ok(Flow { conditions })
     }
 }
