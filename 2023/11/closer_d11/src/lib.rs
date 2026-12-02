@@ -40,8 +40,7 @@ pub fn solve(input: &Vec<Vec<char>>, expand_factor: usize) -> u64 {
         })
         .combinations(2)
         .map(|galaxies| {
-            (((galaxies[0].0 as i64) - (galaxies[1].0 as i64)).abs()
-                + ((galaxies[0].1 as i64) - (galaxies[1].1 as i64)).abs()) as u64
+            (galaxies[0].0.abs_diff(galaxies[1].0) + galaxies[0].1.abs_diff(galaxies[1].1)) as u64
         })
         .sum()
 }
